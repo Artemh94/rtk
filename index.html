@@ -1,0 +1,2628 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RTK · Установка, настройка под твой агент и экономия токенов</title>
+    <meta
+      name="description"
+      content="Официальный репозиторий RTK (Rust Token Killer), установка без чужого пакета, генератор команды под Claude Code / Cursor / Codex / Gemini / Antigravity, страховка rtk recall и реальные цифры экономии."
+    />
+    <style>
+      @font-face {
+        font-family: "Onest";
+        src: url("assets/Onest.ttf") format("truetype");
+        font-weight: 100 900;
+        font-style: normal;
+        font-display: swap;
+      }
+
+      :root {
+        color-scheme: dark;
+        --bg: #000000;
+        --surface: #0b0e13;
+        --surface-2: #12161e;
+        --border: #1e242e;
+        --border-strong: #2f3847;
+        --hairline: #1b212b;
+        --accent: #fad54b;
+        --accent-soft: #fde68a;
+        --accent-ink: #0a0a0a;
+        --accent-surface: #151208;
+        --text: #f8fafc;
+        --text-2: #cbd5e1;
+        --text-muted: #8b98ab;
+        --danger: #dc2626;
+        --danger-stroke: #ef4444;
+        --danger-soft: #fca5a5;
+        --danger-bg: #1e0e12;
+        --font-sans: "Onest", -apple-system, BlinkMacSystemFont, sans-serif;
+        --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: var(--bg);
+        color: var(--text);
+        font-size: 16px;
+        line-height: 1.55;
+        overflow-x: hidden;
+      }
+
+      button,
+      input,
+      select {
+        font-family: inherit;
+      }
+
+      button {
+        cursor: pointer;
+      }
+
+      a {
+        color: var(--accent);
+      }
+
+      code {
+        font-family: var(--font-mono);
+        font-size: 0.9em;
+        color: var(--accent-soft);
+      }
+
+      .tabular {
+        font-variant-numeric: tabular-nums;
+      }
+
+      .container {
+        width: 100%;
+        max-width: 780px;
+        margin: 0 auto;
+        padding: 0 20px;
+      }
+
+      /* Sticky Header */
+      .site-header {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        background: rgba(0, 0, 0, 0.92);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+      }
+
+      .header-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        min-height: 58px;
+        padding-block: 8px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .brand-dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 3px;
+        background: var(--accent);
+        flex-shrink: 0;
+      }
+
+      .brand-name {
+        font-size: 14px;
+        font-weight: 800;
+        letter-spacing: 0.01em;
+        color: var(--text);
+        white-space: nowrap;
+      }
+
+      .brand-short {
+        display: none;
+      }
+
+      .brand-handle {
+        font-size: 12.5px;
+        color: var(--text-muted);
+        white-space: nowrap;
+      }
+
+      .mode-switch {
+        display: inline-flex;
+        padding: 3px;
+        border-radius: 10px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        flex-shrink: 0;
+      }
+
+      .mode-btn {
+        border: 0;
+        background: transparent;
+        color: var(--text-muted);
+        font-size: 13px;
+        font-weight: 700;
+        padding: 6px 12px;
+        border-radius: 7px;
+        white-space: nowrap;
+        transition:
+          background-color 0.15s ease,
+          color 0.15s ease;
+      }
+
+      .mode-btn.is-active {
+        background: var(--accent);
+        color: var(--accent-ink);
+      }
+
+      .header-progress {
+        height: 2px;
+        width: 100%;
+        background: var(--border);
+      }
+
+      .header-progress-fill {
+        height: 100%;
+        width: 25%;
+        background: var(--accent);
+        transition: width 0.25s ease;
+      }
+
+      /* Intro */
+      main.page-main {
+        padding-block: 32px 56px;
+      }
+
+      .intro {
+        margin-bottom: 24px;
+      }
+
+      .intro-eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+        color: var(--accent);
+        margin-bottom: 10px;
+      }
+
+      .intro h1 {
+        margin: 0 0 10px;
+        font-size: clamp(26px, 4.2vw, 37px);
+        line-height: 1.1;
+        font-weight: 900;
+        letter-spacing: -0.025em;
+        color: var(--text);
+      }
+
+      .intro-sub {
+        margin: 0 0 18px;
+        font-size: 15.5px;
+        color: var(--text-2);
+      }
+
+      /* Official Repo Banner */
+      .repo-banner {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px 16px;
+        padding: 14px 16px;
+        border-radius: 12px;
+        background: var(--accent-surface);
+        border: 1px solid rgba(250, 213, 75, 0.42);
+      }
+
+      .repo-info {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+      }
+
+      .repo-kicker {
+        font-size: 11.5px;
+        font-weight: 900;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--accent);
+      }
+
+      .repo-url {
+        font-family: var(--font-mono);
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--text);
+        word-break: break-all;
+      }
+
+      .repo-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      /* Stepper */
+      .stepper {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        border-bottom: 1px solid var(--border);
+        margin-bottom: 20px;
+        overflow-x: auto;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+      }
+
+      .stepper::-webkit-scrollbar {
+        display: none;
+      }
+
+      .step-tab {
+        position: relative;
+        border: 0;
+        background: transparent;
+        padding: 12px 12px 13px;
+        color: var(--text-muted);
+        font-size: 13.5px;
+        font-weight: 700;
+        white-space: nowrap;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border-bottom: 2px solid transparent;
+        transition:
+          color 0.15s ease,
+          border-color 0.15s ease;
+      }
+
+      .step-tab:hover {
+        color: var(--text-2);
+      }
+
+      .step-tab.is-active {
+        color: var(--text);
+        border-bottom-color: var(--accent);
+      }
+
+      .step-tab .tab-num {
+        color: var(--text-muted);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .step-tab.is-active .tab-num {
+        color: var(--accent);
+      }
+
+      .step-tab .tab-check {
+        display: none;
+        color: var(--accent);
+        font-size: 12px;
+        font-weight: 900;
+      }
+
+      .step-tab.is-done .tab-check {
+        display: inline;
+      }
+
+      /* Stage Card */
+      .stage-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 32px;
+        min-width: 0;
+      }
+
+      .step-panel {
+        display: none;
+      }
+
+      .step-panel.is-active {
+        display: block;
+      }
+
+      .step-head {
+        margin-bottom: 22px;
+      }
+
+      .step-kicker {
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--accent);
+        margin-bottom: 6px;
+      }
+
+      .step-title {
+        margin: 0 0 6px;
+        font-size: clamp(20px, 2.8vw, 25px);
+        line-height: 1.22;
+        font-weight: 800;
+        letter-spacing: -0.015em;
+        color: var(--text);
+      }
+
+      .step-lead {
+        margin: 0;
+        font-size: 14.5px;
+        color: var(--text-muted);
+      }
+
+      .divider-section {
+        margin-top: 26px;
+        padding-top: 24px;
+        border-top: 1px solid var(--hairline);
+      }
+
+      .section-label {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+
+      .section-label h3 {
+        margin: 0;
+        font-size: 13px;
+        font-weight: 800;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: var(--text-2);
+      }
+
+      .section-meta {
+        font-size: 12.5px;
+        font-weight: 700;
+        color: var(--text-muted);
+      }
+
+      /* Danger / Trap Banner */
+      .trap-box {
+        padding: 14px 16px;
+        border-radius: 11px;
+        background: var(--danger-bg);
+        border: 1px solid rgba(239, 68, 68, 0.55);
+        margin-bottom: 20px;
+      }
+
+      .trap-title {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13.5px;
+        font-weight: 900;
+        color: var(--danger-soft);
+        margin-bottom: 5px;
+      }
+
+      .trap-body {
+        margin: 0;
+        font-size: 14px;
+        line-height: 1.48;
+        color: var(--text-2);
+      }
+
+      .trap-body code {
+        color: var(--danger-soft);
+      }
+
+      /* Contrast chips */
+      .contrast-line {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 12px;
+        margin-bottom: 18px;
+        font-size: 13.5px;
+        font-weight: 700;
+      }
+
+      .chip-bad {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 10px;
+        border-radius: 7px;
+        background: var(--danger-bg);
+        color: var(--danger-soft);
+      }
+
+      .chip-bad .strike {
+        text-decoration: line-through;
+        text-decoration-color: var(--danger-stroke);
+      }
+
+      .chip-good {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 10px;
+        border-radius: 7px;
+        background: var(--accent-surface);
+        color: var(--accent);
+      }
+
+      /* Selector Tabs / Pills */
+      .pill-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+        margin-bottom: 14px;
+      }
+
+      .pill-btn {
+        padding: 8px 12px;
+        border-radius: 9px;
+        border: 1px solid var(--border-strong);
+        background: #040608;
+        color: var(--text-muted);
+        font-size: 13.5px;
+        font-weight: 700;
+        transition:
+          border-color 0.15s ease,
+          color 0.15s ease,
+          background-color 0.15s ease;
+      }
+
+      .pill-btn:hover {
+        color: var(--text);
+        border-color: #465368;
+      }
+
+      .pill-btn.is-active {
+        background: var(--accent-surface);
+        border-color: rgba(250, 213, 75, 0.65);
+        color: var(--accent);
+      }
+
+      /* Command Box */
+      .cmd-box {
+        background: #040608;
+        border: 1px solid var(--border-strong);
+        border-radius: 12px;
+        padding: 14px 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .cmd-box.is-highlight {
+        border-color: rgba(250, 213, 75, 0.45);
+      }
+
+      .cmd-pre {
+        margin: 0;
+        font-family: var(--font-mono);
+        font-size: 13.5px;
+        line-height: 1.55;
+        color: var(--text);
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+
+      .cmd-pre .cmd-comment {
+        color: var(--text-muted);
+      }
+
+      .cmd-footer {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .cmd-note {
+        font-size: 12.5px;
+        color: var(--text-muted);
+      }
+
+      .cmd-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .inline-toast {
+        font-size: 12.5px;
+        font-weight: 800;
+        color: var(--accent);
+        opacity: 0;
+        transition: opacity 0.2s ease;
+      }
+
+      .inline-toast.is-visible {
+        opacity: 1;
+      }
+
+      /* Toggle row */
+      .options-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 18px;
+        margin-bottom: 14px;
+      }
+
+      .toggle-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13.5px;
+        font-weight: 600;
+        color: var(--text-2);
+        cursor: pointer;
+        user-select: none;
+      }
+
+      .toggle-label input[type="checkbox"] {
+        appearance: none;
+        -webkit-appearance: none;
+        width: 18px;
+        height: 18px;
+        border-radius: 5px;
+        border: 1.5px solid var(--border-strong);
+        background: #000000;
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+        margin: 0;
+      }
+
+      .toggle-label input[type="checkbox"]:checked {
+        background: var(--accent);
+        border-color: var(--accent);
+      }
+
+      .toggle-label input[type="checkbox"]:checked::after {
+        content: "✓";
+        color: var(--accent-ink);
+        font-size: 12px;
+        font-weight: 900;
+        line-height: 1;
+      }
+
+      /* Next steps card */
+      .info-card {
+        background: #05070a;
+        border: 1px solid var(--border);
+        border-radius: 11px;
+        padding: 14px 16px;
+        margin-top: 14px;
+      }
+
+      .info-card ol,
+      .info-card ul {
+        margin: 0;
+        padding-left: 18px;
+        font-size: 14px;
+        color: var(--text-2);
+      }
+
+      .info-card li + li {
+        margin-top: 6px;
+      }
+
+      /* Command cards list */
+      .cmd-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .cmd-item {
+        background: #05070a;
+        border: 1px solid var(--border-strong);
+        border-radius: 11px;
+        padding: 13px 15px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px 14px;
+      }
+
+      .cmd-item-main {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        min-width: 0;
+        flex: 1 1 280px;
+      }
+
+      .cmd-item-code {
+        font-family: var(--font-mono);
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--accent);
+        word-break: break-word;
+      }
+
+      .cmd-item-desc {
+        font-size: 13.5px;
+        color: var(--text-2);
+        line-height: 1.42;
+      }
+
+      /* Checklist */
+      .check-list {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .check-row {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 11px 4px;
+        border-bottom: 1px solid var(--hairline);
+        cursor: pointer;
+        user-select: none;
+      }
+
+      .check-row:last-child {
+        border-bottom: 0;
+      }
+
+      .check-row input[type="checkbox"] {
+        appearance: none;
+        -webkit-appearance: none;
+        width: 20px;
+        height: 20px;
+        margin: 2px 0 0;
+        border-radius: 6px;
+        border: 1.5px solid var(--border-strong);
+        background: #000000;
+        flex-shrink: 0;
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+      }
+
+      .check-row input[type="checkbox"]:checked {
+        background: var(--accent);
+        border-color: var(--accent);
+      }
+
+      .check-row input[type="checkbox"]:checked::after {
+        content: "✓";
+        color: var(--accent-ink);
+        font-size: 13px;
+        font-weight: 900;
+        line-height: 1;
+      }
+
+      .check-label {
+        font-size: 14.5px;
+        color: var(--text-2);
+      }
+
+      .check-row.is-checked .check-label {
+        color: var(--text);
+      }
+
+      /* Terminal Proof Block */
+      .term-window {
+        background: #05080d;
+        border: 1px solid var(--border-strong);
+        border-radius: 13px;
+        overflow: hidden;
+        margin-bottom: 18px;
+      }
+
+      .term-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 14px;
+        background: #0e131b;
+        border-bottom: 1px solid var(--border);
+        font-family: var(--font-mono);
+        font-size: 12px;
+        color: var(--text-muted);
+      }
+
+      .term-dots {
+        display: inline-flex;
+        gap: 6px;
+      }
+
+      .term-dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: #2f3847;
+      }
+
+      .term-body {
+        padding: 16px;
+        font-family: var(--font-mono);
+        font-size: 13px;
+        line-height: 1.55;
+      }
+
+      .term-summary {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+        margin-bottom: 16px;
+      }
+
+      .term-kpi {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 10px 12px;
+      }
+
+      .term-kpi.is-accent {
+        background: var(--accent-surface);
+        border-color: rgba(250, 213, 75, 0.45);
+      }
+
+      .term-kpi-label {
+        font-family: var(--font-sans);
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--text-muted);
+        margin-bottom: 3px;
+      }
+
+      .term-kpi-val {
+        font-family: var(--font-sans);
+        font-size: 19px;
+        font-weight: 900;
+        color: var(--text);
+      }
+
+      .term-kpi.is-accent .term-kpi-val {
+        color: var(--accent);
+      }
+
+      .bar-rows {
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+      }
+
+      .bar-row {
+        display: grid;
+        grid-template-columns: 112px 1fr 58px;
+        align-items: center;
+        gap: 10px;
+        font-size: 12.5px;
+      }
+
+      .bar-cmd {
+        color: var(--text);
+        font-weight: 700;
+        white-space: nowrap;
+      }
+
+      .bar-track {
+        height: 8px;
+        border-radius: 999px;
+        background: #151c27;
+        overflow: hidden;
+      }
+
+      .bar-fill {
+        height: 100%;
+        border-radius: 999px;
+        background: var(--accent);
+      }
+
+      .bar-pct {
+        text-align: right;
+        font-weight: 800;
+        color: var(--accent);
+      }
+
+      /* Honest split */
+      .split-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .split-card {
+        background: #05070a;
+        border: 1px solid var(--border-strong);
+        border-radius: 12px;
+        padding: 15px 16px;
+      }
+
+      .split-card.is-accent {
+        border-color: rgba(250, 213, 75, 0.45);
+        background: var(--accent-surface);
+      }
+
+      .split-kicker {
+        font-size: 11.5px;
+        font-weight: 900;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--text-muted);
+        margin-bottom: 4px;
+      }
+
+      .split-card.is-accent .split-kicker {
+        color: var(--accent);
+      }
+
+      .split-val {
+        font-size: 20px;
+        font-weight: 900;
+        color: var(--text);
+        margin-bottom: 6px;
+      }
+
+      .split-card.is-accent .split-val {
+        color: var(--accent);
+      }
+
+      .split-desc {
+        margin: 0;
+        font-size: 13.5px;
+        color: var(--text-2);
+        line-height: 1.45;
+      }
+
+      /* Calculator */
+      .calc-box {
+        background: #05070a;
+        border: 1px solid var(--border-strong);
+        border-radius: 12px;
+        padding: 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .slider-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .slider-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 13.5px;
+      }
+
+      .slider-val {
+        font-weight: 900;
+        color: var(--accent);
+        font-size: 15px;
+      }
+
+      input[type="range"].range {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 100%;
+        height: 6px;
+        border-radius: 999px;
+        background: var(--border-strong);
+        outline: none;
+      }
+
+      input[type="range"].range::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: var(--accent);
+        border: 2px solid #000000;
+        cursor: pointer;
+      }
+
+      input[type="range"].range::-moz-range-thumb {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: var(--accent);
+        border: 2px solid #000000;
+        cursor: pointer;
+      }
+
+      .calc-metrics {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .metric-tile {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 11px 12px;
+      }
+
+      .metric-tile.is-good {
+        border-color: rgba(250, 213, 75, 0.45);
+        background: var(--accent-surface);
+      }
+
+      .metric-label {
+        font-size: 11.5px;
+        font-weight: 700;
+        color: var(--text-muted);
+        margin-bottom: 4px;
+      }
+
+      .metric-num {
+        font-size: 18px;
+        font-weight: 900;
+        color: var(--text);
+        line-height: 1.2;
+      }
+
+      .metric-tile.is-good .metric-num {
+        color: var(--accent);
+      }
+
+      .calc-note {
+        margin: 0;
+        font-size: 12.5px;
+        color: var(--text-muted);
+        line-height: 1.45;
+      }
+
+      /* Cross-link & DM box */
+      .dm-box {
+        background: var(--surface-2);
+        border: 1px solid var(--border-strong);
+        border-left: 3px solid var(--accent);
+        border-radius: 11px;
+        padding: 15px 16px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .dm-box p {
+        margin: 0;
+        font-size: 14px;
+        color: var(--text-2);
+        max-width: 470px;
+      }
+
+      .dm-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      /* Buttons */
+      .btn-primary {
+        padding: 10px 16px;
+        border-radius: 10px;
+        border: 1px solid var(--accent);
+        background: var(--accent);
+        color: var(--accent-ink);
+        font-size: 14px;
+        font-weight: 900;
+        white-space: nowrap;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .btn-secondary {
+        padding: 9px 14px;
+        border-radius: 10px;
+        border: 1px solid var(--border-strong);
+        background: var(--surface-2);
+        color: var(--text);
+        font-size: 13.5px;
+        font-weight: 700;
+        white-space: nowrap;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .btn-secondary:hover {
+        border-color: var(--accent);
+      }
+
+      .btn-sm {
+        padding: 7px 11px;
+        font-size: 12.5px;
+        border-radius: 8px;
+      }
+
+      /* Step Footer */
+      .step-footer {
+        margin-top: 28px;
+        padding-top: 20px;
+        border-top: 1px solid var(--hairline);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .step-counter {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--text-muted);
+      }
+
+      /* Mode 2: Sheet */
+      .output-view {
+        display: none;
+      }
+
+      .output-view.is-active {
+        display: block;
+      }
+
+      .constructor-view.is-hidden {
+        display: none;
+      }
+
+      .doc-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px 14px;
+        margin-bottom: 18px;
+      }
+
+      .doc-btns {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .copy-toast {
+        font-size: 13px;
+        font-weight: 800;
+        color: var(--accent);
+        opacity: 0;
+        transition: opacity 0.2s ease;
+      }
+
+      .copy-toast.is-visible {
+        opacity: 1;
+      }
+
+      .doc-sheet {
+        background: var(--surface);
+        border: 1px solid var(--border-strong);
+        border-top: 4px solid var(--accent);
+        border-radius: 14px;
+        padding: 32px;
+      }
+
+      .doc-header {
+        padding-bottom: 18px;
+        border-bottom: 1px solid var(--hairline);
+        margin-bottom: 20px;
+      }
+
+      .doc-eyebrow {
+        font-size: 11.5px;
+        font-weight: 900;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--accent);
+        margin-bottom: 6px;
+      }
+
+      .doc-title {
+        margin: 0 0 8px;
+        font-size: clamp(21px, 3vw, 27px);
+        line-height: 1.18;
+        font-weight: 900;
+        color: var(--text);
+      }
+
+      .doc-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 18px;
+        font-size: 13.5px;
+        color: var(--text-2);
+      }
+
+      .doc-section {
+        padding: 18px 0;
+        border-bottom: 1px solid var(--hairline);
+      }
+
+      .doc-section:last-child {
+        border-bottom: 0;
+        padding-bottom: 0;
+      }
+
+      .doc-section h3 {
+        margin: 0 0 10px;
+        font-size: 12.5px;
+        font-weight: 900;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--accent);
+      }
+
+      .doc-code {
+        margin: 0;
+        background: #040608;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 15px 16px;
+        font-family: var(--font-mono);
+        font-size: 13.5px;
+        line-height: 1.55;
+        color: var(--text);
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+
+      .doc-section p,
+      .doc-section ul {
+        margin: 0;
+        font-size: 14px;
+        line-height: 1.52;
+        color: var(--text-2);
+      }
+
+      .doc-section ul {
+        padding-left: 18px;
+      }
+
+      .doc-section li + li {
+        margin-top: 5px;
+      }
+
+      .site-footer {
+        padding-block: 24px 40px;
+        border-top: 1px solid var(--hairline);
+        color: var(--text-muted);
+        font-size: 12.5px;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      /* Responsive (Instagram DM mobile 390px) */
+      @media (max-width: 720px) {
+        .container {
+          padding: 0 14px;
+        }
+        .brand-handle {
+          display: none;
+        }
+        .brand-name {
+          font-size: 13px;
+        }
+        .mode-btn {
+          font-size: 12px;
+          padding: 5px 9px;
+        }
+        main.page-main {
+          padding-block: 22px 44px;
+        }
+        .stage-card,
+        .doc-sheet {
+          padding: 20px 16px;
+        }
+        .term-summary,
+        .split-grid,
+        .calc-metrics {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .bar-row {
+          grid-template-columns: 96px 1fr 50px;
+          font-size: 12px;
+        }
+        .step-footer {
+          flex-wrap: wrap;
+          gap: 10px 12px;
+        }
+        .step-footer .btn-primary,
+        .step-footer .btn-secondary {
+          min-height: 44px;
+        }
+        .step-counter {
+          order: 3;
+          width: 100%;
+          text-align: center;
+          padding-top: 2px;
+        }
+      }
+
+      @media (max-width: 520px) {
+        .brand-full {
+          display: none;
+        }
+        .brand-short {
+          display: inline;
+        }
+      }
+
+      /* Print / Save PDF */
+      @media print {
+        @page {
+          size: A4;
+          margin: 11mm;
+        }
+        html,
+        body {
+          background: #ffffff !important;
+          color: #0a0a0a !important;
+          font-size: 11px !important;
+        }
+        .site-header,
+        .intro,
+        .constructor-view,
+        .doc-actions,
+        .site-footer,
+        .no-print {
+          display: none !important;
+        }
+        .output-view {
+          display: block !important;
+        }
+        main.page-main {
+          padding-block: 0 !important;
+        }
+        .container {
+          max-width: 100% !important;
+          padding: 0 !important;
+        }
+        .doc-sheet {
+          background: #ffffff !important;
+          border: 1.5px solid #0a0a0a !important;
+          border-top: 6px solid #fad54b !important;
+          padding: 16px !important;
+          -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
+        }
+        .doc-eyebrow {
+          color: #0a0a0a !important;
+          background: #fad54b !important;
+          display: inline-block;
+          padding: 2px 7px;
+          border-radius: 4px;
+          -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
+        }
+        .doc-title {
+          color: #0a0a0a !important;
+          font-size: 18px !important;
+        }
+        .doc-meta,
+        .doc-section p,
+        .doc-section ul {
+          color: #1e293b !important;
+          font-size: 10.5px !important;
+          line-height: 1.38 !important;
+        }
+        .doc-code {
+          background: #f8fafc !important;
+          border-color: #cbd5e1 !important;
+          color: #0a0a0a !important;
+          font-size: 10px !important;
+          line-height: 1.35 !important;
+          padding: 10px !important;
+        }
+        .doc-section {
+          padding: 10px 0 !important;
+          border-bottom-color: #cbd5e1 !important;
+          break-inside: avoid;
+        }
+        .doc-section h3 {
+          color: #0a0a0a !important;
+          margin-bottom: 5px !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <div class="brand">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <span class="brand-name brand-full">RTK · Экономия токенов</span>
+          <span class="brand-name brand-short">RTK · Гайд</span>
+          <span class="brand-handle">@artemh_ai</span>
+        </div>
+
+        <div class="mode-switch" role="tablist" aria-label="Режим просмотра">
+          <button
+            type="button"
+            class="mode-btn is-active"
+            id="mode-wizard"
+            role="tab"
+            aria-selected="true"
+          >
+            Настроить за 1 мин
+          </button>
+          <button
+            type="button"
+            class="mode-btn"
+            id="mode-sheet"
+            role="tab"
+            aria-selected="false"
+          >
+            Шпаргалка
+          </button>
+        </div>
+      </div>
+      <div class="header-progress">
+        <div class="header-progress-fill" id="progress-fill"></div>
+      </div>
+    </header>
+
+    <main class="container page-main">
+      <section class="intro">
+        <div class="intro-eyebrow">Дилогия «Чистый контекст» · Выпуск 02</div>
+        <h1>RTK: −60…98% токенов на выводе терминала</h1>
+        <p class="intro-sub">
+          Правильный GitHub-репозиторий Rust Token Killer, установка без чужого
+          пакета, генератор команд под твой ИИ-агент и страховка
+          <code>rtk recall</code>.
+        </p>
+
+        <div class="repo-banner">
+          <div class="repo-info">
+            <span class="repo-kicker">Официальный репозиторий GitHub</span>
+            <span class="repo-url">github.com/rtk-ai/rtk</span>
+          </div>
+          <div class="repo-actions">
+            <a
+              href="https://github.com/rtk-ai/rtk"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-primary btn-sm"
+              >Открыть GitHub ↗</a
+            >
+            <a
+              href="https://www.rtk-ai.app/docs/getting-started/quick-start/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-secondary btn-sm"
+              >Документация ↗</a
+            >
+          </div>
+        </div>
+      </section>
+
+      <!-- MODE 1: WIZARD -->
+      <section class="constructor-view" id="constructor-view">
+        <nav class="stepper" aria-label="Шаги настройки">
+          <button type="button" class="step-tab is-active" data-step="1">
+            <span class="tab-num">01</span> Установка
+            <span class="tab-check">✓</span>
+          </button>
+          <button type="button" class="step-tab" data-step="2">
+            <span class="tab-num">02</span> Агент
+            <span class="tab-check">✓</span>
+          </button>
+          <button type="button" class="step-tab" data-step="3">
+            <span class="tab-num">03</span> Страховка
+            <span class="tab-check">✓</span>
+          </button>
+          <button type="button" class="step-tab" data-step="4">
+            <span class="tab-num">04</span> Цифры
+            <span class="tab-check">✓</span>
+          </button>
+        </nav>
+
+        <div class="stage-card">
+          <!-- STEP 01: INSTALL -->
+          <div class="step-panel is-active" data-panel="1">
+            <div class="step-head">
+              <div class="step-kicker">Шаг 01 · Установка без ловушки</div>
+              <h2 class="step-title">
+                Поставь официальный бинарник RTK (1 команда)
+              </h2>
+              <p class="step-lead">
+                RTK — один нативный бинарник на Rust без зависимостей. Задержка
+                фильтра — меньше 25 мс на команду.
+              </p>
+            </div>
+
+            <div class="trap-box">
+              <div class="trap-title">
+                <span>⚠️</span> Важно: не перепутай пакет с тем же именем
+              </div>
+              <p class="trap-body">
+                НЕ ставь через <code>cargo install rtk</code> из crates.io — там
+                лежит другой, несвязанный проект (<em>Rust Type Kit</em>).
+                Быстрая проверка после установки: команда <code>rtk gain</code>
+                должна открыть дашборд экономии, а не выдать ошибку.
+              </p>
+            </div>
+
+            <div class="section-label">
+              <h3>Выбери свою систему</h3>
+              <span class="section-meta" id="os-meta">macOS / Linux</span>
+            </div>
+
+            <div class="pill-group" id="os-pills" role="tablist">
+              <button
+                type="button"
+                class="pill-btn is-active"
+                data-os="brew"
+              >
+                macOS / Linux (Homebrew)
+              </button>
+              <button type="button" class="pill-btn" data-os="script">
+                Linux / macOS / WSL (скрипт)
+              </button>
+              <button type="button" class="pill-btn" data-os="windows">
+                Windows (winget)
+              </button>
+              <button type="button" class="pill-btn" data-os="cargo">
+                Из исходников (Git)
+              </button>
+            </div>
+
+            <div class="cmd-box is-highlight">
+              <pre class="cmd-pre" id="install-cmd"></pre>
+              <div class="cmd-footer">
+                <span class="cmd-note" id="install-note"></span>
+                <div class="cmd-actions">
+                  <span class="inline-toast" id="toast-install"
+                    >Скопировано ✓</span
+                  >
+                  <button
+                    type="button"
+                    class="btn-primary btn-sm"
+                    id="copy-install-btn"
+                  >
+                    Скопировать команду
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="divider-section">
+              <div class="section-label">
+                <h3>Проверка за 3 секунды</h3>
+                <span class="section-meta">Убедись, что стоит нужный RTK</span>
+              </div>
+              <div class="cmd-box">
+                <pre class="cmd-pre">rtk --version &amp;&amp; rtk gain</pre>
+                <div class="cmd-footer">
+                  <span class="cmd-note"
+                    >Должна вывестись версия RTK и пустой дашборд экономии.</span
+                  >
+                  <div class="cmd-actions">
+                    <span class="inline-toast" id="toast-verify-install"
+                      >Скопировано ✓</span
+                    >
+                    <button
+                      type="button"
+                      class="btn-secondary btn-sm"
+                      data-copy="rtk --version && rtk gain"
+                      data-toast="toast-verify-install"
+                    >
+                      Скопировать
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="step-footer">
+              <span></span>
+              <span class="step-counter tabular">Шаг 1 из 4</span>
+              <button type="button" class="btn-primary" data-goto="2">
+                Дальше: Подключить агент →
+              </button>
+            </div>
+          </div>
+
+          <!-- STEP 02: AGENT SETUP -->
+          <div class="step-panel" data-panel="2">
+            <div class="step-head">
+              <div class="step-kicker">Шаг 02 · Подключение хука (PreToolUse)</div>
+              <h2 class="step-title">
+                Выбери свой ИИ-агент и скопируй команду
+              </h2>
+              <p class="step-lead">
+                RTK встаёт прозрачным хуком перед терминалом. Агент вызывает
+                обычные <code>git diff</code>, <code>pytest</code> или
+                <code>grep</code>, а хук автоматически прогоняет их через
+                фильтр.
+              </p>
+            </div>
+
+            <div class="section-label">
+              <h3>Твой агент</h3>
+              <span class="section-meta" id="agent-meta">Claude Code</span>
+            </div>
+
+            <div class="pill-group" id="agent-pills">
+              <button type="button" class="pill-btn is-active" data-agent="claude">
+                Claude Code
+              </button>
+              <button type="button" class="pill-btn" data-agent="cursor">
+                Cursor
+              </button>
+              <button type="button" class="pill-btn" data-agent="codex">
+                Codex CLI
+              </button>
+              <button type="button" class="pill-btn" data-agent="gemini">
+                Gemini CLI
+              </button>
+              <button type="button" class="pill-btn" data-agent="antigravity">
+                Antigravity
+              </button>
+              <button type="button" class="pill-btn" data-agent="copilot">
+                GitHub Copilot
+              </button>
+              <button type="button" class="pill-btn" data-agent="windsurf">
+                Windsurf
+              </button>
+              <button type="button" class="pill-btn" data-agent="cline">
+                Cline / Roo
+              </button>
+              <button type="button" class="pill-btn" data-agent="opencode">
+                OpenCode
+              </button>
+              <button type="button" class="pill-btn" data-agent="menu">
+                Несколько сразу (меню)
+              </button>
+            </div>
+
+            <div class="options-row">
+              <label class="toggle-label">
+                <input type="checkbox" id="opt-global" checked />
+                <span>Глобально (<code>-g</code>, для всех проектов)</span>
+              </label>
+              <label class="toggle-label">
+                <input type="checkbox" id="opt-dryrun" />
+                <span>Сначала посмотреть без записи (<code>--dry-run</code>)</span>
+              </label>
+            </div>
+
+            <div class="cmd-box is-highlight">
+              <pre class="cmd-pre" id="agent-cmd"></pre>
+              <div class="cmd-footer">
+                <span class="cmd-note" id="agent-note"></span>
+                <div class="cmd-actions">
+                  <span class="inline-toast" id="toast-agent"
+                    >Скопировано ✓</span
+                  >
+                  <button
+                    type="button"
+                    class="btn-primary btn-sm"
+                    id="copy-agent-btn"
+                  >
+                    Скопировать команду
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="info-card">
+              <ol id="agent-steps"></ol>
+            </div>
+
+            <div class="divider-section">
+              <div class="section-label">
+                <h3>Поддержка других CLI-агентов (rtk 1.1.0)</h3>
+                <span class="section-meta">через <code>--agent</code></span>
+              </div>
+              <p class="step-lead">
+                Также из коробки работают: <code>trae</code>, <code>kimi</code>,
+                <code>kilocode</code>, <code>pi</code>, <code>hermes</code>,
+                <code>droid</code>, <code>vibe</code>, <code>omp</code> —
+                подставь нужное имя в <code>rtk init -g --agent &lt;имя&gt;</code>.
+              </p>
+            </div>
+
+            <div class="step-footer">
+              <button type="button" class="btn-secondary" data-goto="1">
+                ← Назад
+              </button>
+              <span class="step-counter tabular">Шаг 2 из 4</span>
+              <button type="button" class="btn-primary" data-goto="3">
+                Дальше: Страховка →
+              </button>
+            </div>
+          </div>
+
+          <!-- STEP 03: SAFETY & CHECKLIST -->
+          <div class="step-panel" data-panel="3">
+            <div class="step-head">
+              <div class="step-kicker">Шаг 03 · Контроль и страховка</div>
+              <h2 class="step-title">
+                Команды, которые нужно знать, чтобы не терять данные
+              </h2>
+              <p class="step-lead">
+                Если фильтр сжал нужную строку из лога или хочется увидеть
+                полный вывод — ничего не пропадает.
+              </p>
+            </div>
+
+            <div class="contrast-line">
+              <span class="chip-bad"
+                ><span class="strike">«А вдруг скроет важную ошибку?»</span>
+                ✕</span
+              >
+              <span style="color: var(--accent)">→</span>
+              <span class="chip-good"
+                ><code>rtk recall &lt;hash&gt;</code> вернёт сырой вывод ✓</span
+              >
+            </div>
+
+            <div class="cmd-list" id="safety-cmd-list"></div>
+
+            <div class="divider-section">
+              <div class="section-label">
+                <h3>Чек-лист первого запуска</h3>
+                <span class="section-meta tabular" id="checklist-progress"
+                  >0 из 4</span
+                >
+              </div>
+              <div class="check-list" id="check-list"></div>
+            </div>
+
+            <div class="step-footer">
+              <button type="button" class="btn-secondary" data-goto="2">
+                ← Назад
+              </button>
+              <span class="step-counter tabular">Шаг 3 из 4</span>
+              <button type="button" class="btn-primary" data-goto="4">
+                Дальше: Цифры и граница →
+              </button>
+            </div>
+          </div>
+
+          <!-- STEP 04: REAL NUMBERS & HONEST BOUNDARY -->
+          <div class="step-panel" data-panel="4">
+            <div class="step-head">
+              <div class="step-kicker">Шаг 04 · Реальные цифры без кликбейта</div>
+              <h2 class="step-title">
+                Личный <code>rtk gain</code> за 4 месяца и честная граница
+              </h2>
+              <p class="step-lead">
+                Данные с рабочей машины автора (<code>rtk 1.1.0</code>, период
+                <code>2026-09</code>–<code>2026-12</code>), консервативный
+                подсчёт с исключением сверхдлинных выводов &gt;30k символов.
+              </p>
+            </div>
+
+            <div class="term-window">
+              <div class="term-bar">
+                <div class="term-dots" aria-hidden="true">
+                  <span class="term-dot"></span>
+                  <span class="term-dot"></span>
+                  <span class="term-dot"></span>
+                </div>
+                <span>rtk gain · 4 мес. работы</span>
+              </div>
+              <div class="term-body">
+                <div class="term-summary">
+                  <div class="term-kpi is-accent">
+                    <div class="term-kpi-label">Сэкономлено чисто</div>
+                    <div class="term-kpi-val tabular">7,0M</div>
+                  </div>
+                  <div class="term-kpi">
+                    <div class="term-kpi-label">Команд через RTK</div>
+                    <div class="term-kpi-val tabular">52 880</div>
+                  </div>
+                  <div class="term-kpi">
+                    <div class="term-kpi-label">Средняя / декабрь</div>
+                    <div class="term-kpi-val tabular">24% / 28,8%</div>
+                  </div>
+                </div>
+
+                <div class="bar-rows">
+                  <div class="bar-row">
+                    <span class="bar-cmd">rtk go test</span>
+                    <div class="bar-track">
+                      <div class="bar-fill" style="width: 100%"></div>
+                    </div>
+                    <span class="bar-pct tabular">100%</span>
+                  </div>
+                  <div class="bar-row">
+                    <span class="bar-cmd">rtk diff</span>
+                    <div class="bar-track">
+                      <div class="bar-fill" style="width: 97.8%"></div>
+                    </div>
+                    <span class="bar-pct tabular">97,8%</span>
+                  </div>
+                  <div class="bar-row">
+                    <span class="bar-cmd">rtk grep</span>
+                    <div class="bar-track">
+                      <div class="bar-fill" style="width: 95.5%"></div>
+                    </div>
+                    <span class="bar-pct tabular">95,5%</span>
+                  </div>
+                  <div class="bar-row">
+                    <span class="bar-cmd">rtk read</span>
+                    <div class="bar-track">
+                      <div class="bar-fill" style="width: 87.9%"></div>
+                    </div>
+                    <span class="bar-pct tabular">87,9%</span>
+                  </div>
+                  <div class="bar-row">
+                    <span class="bar-cmd">rtk rg</span>
+                    <div class="bar-track">
+                      <div class="bar-fill" style="width: 72.7%"></div>
+                    </div>
+                    <span class="bar-pct tabular">72,7%</span>
+                  </div>
+                  <div class="bar-row">
+                    <span class="bar-cmd">rtk ls</span>
+                    <div class="bar-track">
+                      <div class="bar-fill" style="width: 69.2%"></div>
+                    </div>
+                    <span class="bar-pct tabular">69,2%</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="section-label">
+              <h3>Честная граница</h3>
+              <span class="section-meta">Чтобы не было завышенных ожиданий</span>
+            </div>
+
+            <div class="split-grid">
+              <div class="split-card is-accent">
+                <div class="split-kicker">Где режет 60–98%</div>
+                <div class="split-val">Вывод терминала</div>
+                <p class="split-desc">
+                  Прогресс-бары, пустые строки, сотни пройденных тестов,
+                  шумные <code>grep</code>, <code>git diff</code> и логи сборки
+                  срезаются до сути до того, как попадут в контекст.
+                </p>
+              </div>
+              <div class="split-card">
+                <div class="split-kicker">Что остаётся как было</div>
+                <div class="split-val">Код и диалог</div>
+                <p class="split-desc">
+                  Системный промпт, файлы, которые ты читаешь целиком, и сама
+                  переписка никуда не исчезают. Поэтому 90% на логах ≠ −90% к
+                  счёту, но лимиты подписки тают заметно медленнее.
+                </p>
+              </div>
+            </div>
+
+            <div class="divider-section">
+              <div class="section-label">
+                <h3>Прикинь свою экономию за месяц</h3>
+                <span class="section-meta">оценка по среднему профилю RTK</span>
+              </div>
+
+              <div class="calc-box">
+                <div class="slider-group">
+                  <div class="slider-head">
+                    <span>Сколько терминальных команд агент запускает в день</span>
+                    <span class="slider-val tabular" id="calc-cmds-val"
+                      >250 команд / день</span
+                    >
+                  </div>
+                  <input
+                    type="range"
+                    class="range"
+                    id="calc-cmds"
+                    min="50"
+                    max="1000"
+                    step="25"
+                    value="250"
+                  />
+                </div>
+
+                <div class="calc-metrics">
+                  <div class="metric-tile">
+                    <div class="metric-label">Команд в месяц (22 дня)</div>
+                    <div class="metric-num tabular" id="calc-month-cmds">
+                      5 500
+                    </div>
+                  </div>
+                  <div class="metric-tile is-good">
+                    <div class="metric-label">Консервативно (−24%)</div>
+                    <div class="metric-num tabular" id="calc-conservative">
+                      ~730K ток.
+                    </div>
+                  </div>
+                  <div class="metric-tile is-good">
+                    <div class="metric-label">На тестах / grep (−65%)</div>
+                    <div class="metric-num tabular" id="calc-heavy">
+                      ~2,0M ток.
+                    </div>
+                  </div>
+                </div>
+
+                <p class="calc-note">
+                  Расчёт опирается на консервативный профиль из реального
+                  <code>rtk gain</code> (~132 сэкономленных токена на команду в
+                  среднем, оценка <code>bytes / 4</code>). В проектах с тяжёлыми
+                  тестами и <code>grep</code> экономия выше в 2–3 раза.
+                </p>
+              </div>
+            </div>
+
+            <div class="divider-section">
+              <div class="dm-box">
+                <p>
+                  <strong>Часть 1 дилогии «Чистый контекст»:</strong> если ещё не
+                  чистил паки скиллов на входе — забери конструктор чистого
+                  <code>SKILL.md</code> с негативным триггером.
+                </p>
+                <div class="dm-actions">
+                  <a
+                    href="https://artemh94.github.io/skills/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="btn-secondary"
+                    >Конструктор SKILL.md ↗</a
+                  >
+                </div>
+              </div>
+            </div>
+
+            <div class="divider-section">
+              <div class="dm-box">
+                <p>
+                  Напиши в директ <strong>@artemh_ai</strong>, каким агентом
+                  пользуешься (Claude Code / Cursor / Codex / Antigravity) —
+                  подскажу, на каких командах у него быстрее всего съедается
+                  контекст.
+                </p>
+                <div class="dm-actions">
+                  <a
+                    href="https://www.instagram.com/artemh_ai/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="btn-secondary"
+                    >Написать в Директ ↗</a
+                  >
+                  <a
+                    href="https://t.me/artemh_ai"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="btn-secondary"
+                    >Telegram ↗</a
+                  >
+                </div>
+              </div>
+            </div>
+
+            <div class="step-footer">
+              <button type="button" class="btn-secondary" data-goto="3">
+                ← Назад
+              </button>
+              <span class="step-counter tabular">Шаг 4 из 4</span>
+              <button type="button" class="btn-primary" id="open-sheet-btn">
+                Открыть шпаргалку →
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODE 2: CHEAT SHEET & EXPORT -->
+      <section class="output-view" id="output-view">
+        <div class="doc-actions no-print">
+          <div class="doc-btns">
+            <button type="button" class="btn-primary" id="btn-copy-all">
+              Скопировать команды
+            </button>
+            <button type="button" class="btn-secondary" id="btn-download-md">
+              Скачать .md
+            </button>
+            <button type="button" class="btn-secondary" id="btn-print">
+              Сохранить PDF
+            </button>
+            <button type="button" class="btn-secondary" id="btn-back-wizard">
+              ← Настроить
+            </button>
+          </div>
+          <span class="copy-toast" id="copy-toast">Скопировано ✓</span>
+        </div>
+
+        <article class="doc-sheet" id="doc-sheet"></article>
+      </section>
+    </main>
+
+    <footer class="container site-footer">
+      <span>@artemh_ai · RTK: экономия токенов на терминале</span>
+      <span>Официальный репо: github.com/rtk-ai/rtk</span>
+    </footer>
+
+    <script>
+      (function () {
+        const STORAGE_KEY = "artemh_rtk_guide_v1";
+
+        const OS_DATA = {
+          brew: {
+            label: "macOS / Linux (Homebrew)",
+            cmd: "brew install rtk",
+            note: "Самый быстрый и чистый способ на macOS и Linux с Homebrew."
+          },
+          script: {
+            label: "Linux / macOS / WSL (скрипт)",
+            cmd: "curl -fsSL https://raw.githubusercontent.com/rtk-ai/rtk/refs/heads/master/install.sh | sh",
+            note: "Официальный скрипт установки из github.com/rtk-ai/rtk (работает и в Git Bash на Windows)."
+          },
+          windows: {
+            label: "Windows (winget)",
+            cmd: "winget install rtk-ai.rtk",
+            note: "Официальный пакет rtk-ai.rtk для Windows через winget."
+          },
+          cargo: {
+            label: "Из исходников (Git)",
+            cmd: "cargo install --git https://github.com/rtk-ai/rtk",
+            note: "Ставить строго с --git из rtk-ai/rtk! Обычный `cargo install rtk` ставит чужой пакет."
+          }
+        };
+
+        const AGENT_DATA = {
+          claude: {
+            label: "Claude Code",
+            flag: "--agent claude",
+            note: "Ставит PreToolUse-хук и короткие правила работы для Claude Code.",
+            steps: [
+              "Выполни команду в терминале — RTK пропишет хук в конфиг Claude Code.",
+              "Полностью перезапусти сессию Claude Code.",
+              "Проверь установку командой <code>rtk init --show</code>."
+            ]
+          },
+          cursor: {
+            label: "Cursor",
+            flag: "--agent cursor",
+            note: "Подключает фильтр к терминалу Cursor Agent (в редакторе и CLI).",
+            steps: [
+              "Запусти команду в терминале.",
+              "Перезапусти окно Cursor, чтобы агент подхватил хук.",
+              "После 5–10 команд проверь статистику через <code>rtk gain</code>."
+            ]
+          },
+          codex: {
+            label: "Codex CLI",
+            flag: "--codex",
+            note: "Настраивает PreToolUse-хук + AGENTS.md / RTK.md для OpenAI Codex CLI.",
+            steps: [
+              "Выполни команду в терминале.",
+              "Запусти новую сессию Codex CLI.",
+              "Проверь, что хук активен: <code>rtk init --show</code>."
+            ]
+          },
+          gemini: {
+            label: "Gemini CLI",
+            flag: "--gemini",
+            note: "Подключает встроенный процессор хуков RTK для Gemini CLI.",
+            steps: [
+              "Выполни команду в терминале.",
+              "Перезапусти Gemini CLI.",
+              "Убедись, что команды переписываются, проверив <code>rtk gain</code>."
+            ]
+          },
+          antigravity: {
+            label: "Google Antigravity",
+            flag: "--agent antigravity",
+            note: "Регистрирует pre-tool хук RTK для терминальных команд Antigravity.",
+            steps: [
+              "Запусти команду в терминале.",
+              "Открой новый чат в Antigravity — терминальные команды пойдут через фильтр.",
+              "Проверь статус хуков через <code>rtk init --show</code>."
+            ]
+          },
+          copilot: {
+            label: "GitHub Copilot",
+            flag: "--copilot",
+            note: "Устанавливает интеграцию для GitHub Copilot (VS Code и CLI).",
+            steps: [
+              "Выполни команду в терминале.",
+              "Перезагрузи окно VS Code / новую сессию Copilot CLI.",
+              "Проверь экономию через <code>rtk gain</code> после пары задач."
+            ]
+          },
+          windsurf: {
+            label: "Windsurf (Cascade)",
+            flag: "--agent windsurf",
+            note: "Подключает хук к Windsurf IDE (Cascade).",
+            steps: [
+              "Запусти команду в терминале.",
+              "Перезапусти Windsurf, чтобы подхватить обновлённую конфигурацию.",
+              "Проверь работу командой <code>rtk gain</code>."
+            ]
+          },
+          cline: {
+            label: "Cline / Roo Code",
+            flag: "--agent cline",
+            note: "Настраивает правила и фильтр для Cline / Roo Code в VS Code.",
+            steps: [
+              "Выполни команду в терминале.",
+              "Перезапусти VS Code или начни новую задачу в Cline.",
+              "Проверь экономию через <code>rtk gain</code>."
+            ]
+          },
+          opencode: {
+            label: "OpenCode",
+            flag: "--opencode",
+            note: "Устанавливает плагин OpenCode (в дополнение к базовому хуку).",
+            steps: [
+              "Выполни команду в терминале.",
+              "Перезапусти OpenCode.",
+              "Проверь статистику через <code>rtk gain</code>."
+            ]
+          },
+          menu: {
+            label: "Интерактивное меню (несколько агентов)",
+            flag: "",
+            note: "Откроет чек-лист прямо в терминале: отметишь все свои агенты за один проход.",
+            steps: [
+              "Выполни команду — в терминале появится интерактивный список агентов.",
+              "Отметь нужные инструменты и подтверди установку.",
+              "Перезапусти выбранные агенты и проверь <code>rtk init --show</code>."
+            ]
+          }
+        };
+
+        const SAFETY_COMMANDS = [
+          {
+            cmd: "rtk gain",
+            desc: "Показать общую экономию токенов и разбивку по командам (ещё есть rtk gain --daily и rtk gain --graph)."
+          },
+          {
+            cmd: "rtk recall <hash>",
+            desc: "Вернуть полный сырой вывод, если фильтр скрыл важную строку. Хэш RTK сам печатает внизу сжатого вывода."
+          },
+          {
+            cmd: "rtk bypass <cmd>",
+            desc: "Выполнить любую команду один раз вообще без сжатия (например: rtk bypass git diff)."
+          },
+          {
+            cmd: "rtk discover",
+            desc: "Проанализировать историю сессий агента и показать, где ещё сгорают токены без фильтра."
+          },
+          {
+            cmd: "rtk verify",
+            desc: "Проверить целостность установленных хуков и фильтров."
+          },
+          {
+            cmd: "rtk init -g --uninstall",
+            desc: "Полностью убрать хуки RTK из конфигурации агента, если решишь откатиться."
+          }
+        ];
+
+        const CHECKLIST_ITEMS = [
+          "Поставил официальный RTK (не через `cargo install rtk`) и увидел дашборд в `rtk gain`.",
+          "Подключил хук к своему агенту через `rtk init` и перезапустил сессию.",
+          "Прогнал 2–3 обычные задачи (поиск, тесты, `git diff`) и убедился, что цифры в `rtk gain` растут.",
+          "Запомнил страховку: `rtk recall <hash>` возвращает сырой вывод, `rtk bypass <cmd>` запускает без фильтра."
+        ];
+
+        const defaultState = {
+          mode: "wizard",
+          step: 1,
+          os: "brew",
+          agent: "claude",
+          isGlobal: true,
+          dryRun: false,
+          cmdsPerDay: 250,
+          checks: [false, false, false, false]
+        };
+
+        let state = loadState();
+
+        function loadState() {
+          try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) return { ...defaultState };
+            const parsed = JSON.parse(raw);
+            return {
+              ...defaultState,
+              ...parsed,
+              checks:
+                Array.isArray(parsed.checks) &&
+                parsed.checks.length === CHECKLIST_ITEMS.length
+                  ? parsed.checks
+                  : [...defaultState.checks]
+            };
+          } catch {
+            return { ...defaultState };
+          }
+        }
+
+        function saveState() {
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          } catch {
+            // ignore storage quota errors
+          }
+        }
+
+        function buildAgentCommand() {
+          const parts = ["rtk init"];
+          if (state.isGlobal) parts.push("-g");
+          const flag = AGENT_DATA[state.agent]?.flag || "";
+          if (flag) parts.push(flag);
+          if (state.dryRun) parts.push("--dry-run");
+          return parts.join(" ");
+        }
+
+        function buildMarkdownGuide() {
+          const os = OS_DATA[state.os];
+          const ag = AGENT_DATA[state.agent];
+          const initCmd = buildAgentCommand();
+          return [
+            "# RTK (Rust Token Killer) — Шпаргалка установки",
+            "",
+            "Официальный репозиторий: https://github.com/rtk-ai/rtk",
+            "Документация: https://www.rtk-ai.app/docs/getting-started/quick-start/",
+            "",
+            "## 1. Установка (" + os.label + ")",
+            "```bash",
+            os.cmd,
+            "rtk --version && rtk gain",
+            "```",
+            "ВАЖНО: НЕ ставь через `cargo install rtk` из crates.io — там другой пакет (Rust Type Kit).",
+            "",
+            "## 2. Подключение к агенту (" + ag.label + ")",
+            "```bash",
+            initCmd,
+            "rtk init --show",
+            "```",
+            "После выполнения перезапусти свой ИИ-агент.",
+            "",
+            "## 3. Проверка и страховка",
+            "```bash",
+            "rtk gain                   # статистика экономии токенов",
+            "rtk discover               # где ещё сгорают токены в истории",
+            "rtk recall <hash>          # вернуть сырой вывод по хэшу",
+            "rtk bypass <cmd>           # прогнать команду без фильтра",
+            "rtk verify                 # проверить целостность хуков",
+            "rtk init -g --uninstall    # полностью откатить хуки",
+            "```",
+            "",
+            "— @artemh_ai · https://artemh94.github.io/rtk/"
+          ].join("\n");
+        }
+
+        function flashToast(id) {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.classList.add("is-visible");
+          clearTimeout(el._t);
+          el._t = setTimeout(() => el.classList.remove("is-visible"), 1800);
+        }
+
+        async function copyText(text, toastId) {
+          try {
+            await navigator.clipboard.writeText(text);
+          } catch {
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+          }
+          if (toastId) flashToast(toastId);
+        }
+
+        function renderMode() {
+          const isWizard = state.mode === "wizard";
+          document
+            .getElementById("constructor-view")
+            .classList.toggle("is-hidden", !isWizard);
+          document
+            .getElementById("output-view")
+            .classList.toggle("is-active", !isWizard);
+          document
+            .getElementById("mode-wizard")
+            .classList.toggle("is-active", isWizard);
+          document
+            .getElementById("mode-sheet")
+            .classList.toggle("is-active", !isWizard);
+          document
+            .getElementById("mode-wizard")
+            .setAttribute("aria-selected", String(isWizard));
+          document
+            .getElementById("mode-sheet")
+            .setAttribute("aria-selected", String(!isWizard));
+
+          if (!isWizard) {
+            renderSheet();
+          }
+          renderProgress();
+        }
+
+        function renderProgress() {
+          const fill = document.getElementById("progress-fill");
+          const pct = state.mode === "sheet" ? 100 : (state.step / 4) * 100;
+          fill.style.width = pct + "%";
+        }
+
+        function renderStep() {
+          document.querySelectorAll(".step-tab").forEach((btn) => {
+            const s = Number(btn.dataset.step);
+            btn.classList.toggle("is-active", s === state.step);
+            btn.classList.toggle("is-done", s < state.step);
+          });
+          document.querySelectorAll(".step-panel").forEach((panel) => {
+            const s = Number(panel.dataset.panel);
+            panel.classList.toggle("is-active", s === state.step);
+          });
+          renderProgress();
+        }
+
+        function renderOS() {
+          const os = OS_DATA[state.os] || OS_DATA.brew;
+          document.querySelectorAll("#os-pills .pill-btn").forEach((b) => {
+            b.classList.toggle("is-active", b.dataset.os === state.os);
+          });
+          document.getElementById("os-meta").textContent = os.label;
+          document.getElementById("install-cmd").textContent = os.cmd;
+          document.getElementById("install-note").textContent = os.note;
+        }
+
+        function renderAgent() {
+          const ag = AGENT_DATA[state.agent] || AGENT_DATA.claude;
+          document.querySelectorAll("#agent-pills .pill-btn").forEach((b) => {
+            b.classList.toggle("is-active", b.dataset.agent === state.agent);
+          });
+          document.getElementById("agent-meta").textContent = ag.label;
+          document.getElementById("opt-global").checked = state.isGlobal;
+          document.getElementById("opt-dryrun").checked = state.dryRun;
+          document.getElementById("agent-cmd").textContent =
+            buildAgentCommand();
+          document.getElementById("agent-note").textContent = ag.note;
+
+          const stepsEl = document.getElementById("agent-steps");
+          stepsEl.innerHTML = ag.steps.map((s) => "<li>" + s + "</li>").join("");
+        }
+
+        function renderSafetyCommands() {
+          const list = document.getElementById("safety-cmd-list");
+          list.innerHTML = SAFETY_COMMANDS.map((item, idx) => {
+            const toastId = "toast-safe-" + idx;
+            return (
+              '<div class="cmd-item">' +
+              '<div class="cmd-item-main">' +
+              '<span class="cmd-item-code">' +
+              escapeHtml(item.cmd) +
+              "</span>" +
+              '<span class="cmd-item-desc">' +
+              escapeHtml(item.desc) +
+              "</span>" +
+              "</div>" +
+              '<div class="cmd-actions">' +
+              '<span class="inline-toast" id="' +
+              toastId +
+              '">Скопировано ✓</span>' +
+              '<button type="button" class="btn-secondary btn-sm" data-copy="' +
+              escapeAttr(item.cmd) +
+              '" data-toast="' +
+              toastId +
+              '">Копировать</button>' +
+              "</div>" +
+              "</div>"
+            );
+          }).join("");
+        }
+
+        function renderChecklist() {
+          const container = document.getElementById("check-list");
+          container.innerHTML = CHECKLIST_ITEMS.map((text, i) => {
+            const checked = Boolean(state.checks[i]);
+            return (
+              '<label class="check-row' +
+              (checked ? " is-checked" : "") +
+              '">' +
+              '<input type="checkbox" data-check-idx="' +
+              i +
+              '"' +
+              (checked ? " checked" : "") +
+              " />" +
+              '<span class="check-label">' +
+              formatInlineCode(text) +
+              "</span>" +
+              "</label>"
+            );
+          }).join("");
+
+          const doneCount = state.checks.filter(Boolean).length;
+          document.getElementById("checklist-progress").textContent =
+            doneCount + " из " + CHECKLIST_ITEMS.length;
+        }
+
+        function renderCalc() {
+          const cmds = state.cmdsPerDay;
+          const monthCmds = cmds * 22;
+          // Реальный консервативный средний показатель из rtk gain: 7.0M / 52 880 ≈ 132 токена на команду (24%)
+          const conservativeTokens = monthCmds * 132;
+          // При плотной работе с grep/diff/тестами (~65% экономия, ~360 токенов на команду)
+          const heavyTokens = monthCmds * 360;
+
+          document.getElementById("calc-cmds").value = cmds;
+          document.getElementById("calc-cmds-val").textContent =
+            cmds.toLocaleString("ru-RU") + " команд / день";
+          document.getElementById("calc-month-cmds").textContent =
+            monthCmds.toLocaleString("ru-RU");
+          document.getElementById("calc-conservative").textContent =
+            "~" + formatTokens(conservativeTokens);
+          document.getElementById("calc-heavy").textContent =
+            "~" + formatTokens(heavyTokens);
+        }
+
+        function formatTokens(n) {
+          if (n >= 1_000_000) {
+            return (n / 1_000_000).toFixed(1).replace(".", ",") + "M ток.";
+          }
+          return Math.round(n / 1_000) + "K ток.";
+        }
+
+        function renderSheet() {
+          const os = OS_DATA[state.os] || OS_DATA.brew;
+          const ag = AGENT_DATA[state.agent] || AGENT_DATA.claude;
+          const initCmd = buildAgentCommand();
+
+          const sheet = document.getElementById("doc-sheet");
+          sheet.innerHTML =
+            '<div class="doc-header">' +
+            '<div class="doc-eyebrow">Шпаргалка · RTK (Rust Token Killer)</div>' +
+            '<h2 class="doc-title">Настройка под ' +
+            escapeHtml(ag.label) +
+            "</h2>" +
+            '<div class="doc-meta">' +
+            "<span>Система: <strong>" +
+            escapeHtml(os.label) +
+            "</strong></span>" +
+            '<span>GitHub: <a href="https://github.com/rtk-ai/rtk" target="_blank" rel="noopener noreferrer">github.com/rtk-ai/rtk ↗</a></span>' +
+            "</div>" +
+            "</div>" +
+            '<div class="doc-section">' +
+            "<h3>1. Установка (без чужого пакета)</h3>" +
+            '<pre class="doc-code">' +
+            escapeHtml(os.cmd + "\nrtk --version && rtk gain") +
+            "</pre>" +
+            '<p style="margin-top:8px">Не ставь через <code>cargo install rtk</code> из crates.io — там лежит чужой пакет Rust Type Kit.</p>' +
+            "</div>" +
+            '<div class="doc-section">' +
+            "<h3>2. Подключение к агенту</h3>" +
+            '<pre class="doc-code">' +
+            escapeHtml(initCmd + "\nrtk init --show") +
+            "</pre>" +
+            '<p style="margin-top:8px">После команды перезапусти агент — дальше RTK работает прозрачно в фоне.</p>' +
+            "</div>" +
+            '<div class="doc-section">' +
+            "<h3>3. Проверка и страховка</h3>" +
+            '<pre class="doc-code">' +
+            escapeHtml(
+              [
+                "rtk gain                  # реальная экономия по командам",
+                "rtk discover              # где ещё сгорают токены в истории",
+                "rtk recall <hash>         # вернуть сырой вывод по хэшу",
+                "rtk bypass <cmd>          # запустить команду без фильтра",
+                "rtk verify                # проверить хуки",
+                "rtk init -g --uninstall   # полностью откатить хуки"
+              ].join("\n")
+            ) +
+            "</pre>" +
+            "</div>" +
+            '<div class="doc-section">' +
+            "<h3>4. Честная граница</h3>" +
+            "<ul>" +
+            "<li><strong>60–98% экономии</strong> — на выводе терминальных команд (<code>grep</code> 95,5%, <code>diff</code> 97,8%, <code>read</code> 87,9%, тесты до 100%).</li>" +
+            "<li><strong>Код, промпт и диалог</strong> остаются без изменений, но лимиты подписки расходуются заметно медленнее.</li>" +
+            "</ul>" +
+            "</div>";
+        }
+
+        function escapeHtml(str) {
+          return String(str)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;");
+        }
+
+        function escapeAttr(str) {
+          return escapeHtml(str).replace(/"/g, "&quot;");
+        }
+
+        function formatInlineCode(str) {
+          return escapeHtml(str).replace(/`([^`]+)`/g, "<code>$1</code>");
+        }
+
+        // Event bindings
+        document
+          .getElementById("mode-wizard")
+          .addEventListener("click", () => {
+            state.mode = "wizard";
+            saveState();
+            renderMode();
+          });
+
+        document.getElementById("mode-sheet").addEventListener("click", () => {
+          state.mode = "sheet";
+          saveState();
+          renderMode();
+        });
+
+        document
+          .getElementById("open-sheet-btn")
+          .addEventListener("click", () => {
+            state.mode = "sheet";
+            saveState();
+            renderMode();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          });
+
+        document
+          .getElementById("btn-back-wizard")
+          .addEventListener("click", () => {
+            state.mode = "wizard";
+            saveState();
+            renderMode();
+          });
+
+        document.querySelectorAll(".step-tab").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.step = Number(btn.dataset.step);
+            saveState();
+            renderStep();
+          });
+        });
+
+        document.querySelectorAll("[data-goto]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.step = Number(btn.dataset.goto);
+            saveState();
+            renderStep();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          });
+        });
+
+        document.querySelectorAll("#os-pills .pill-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.os = btn.dataset.os;
+            saveState();
+            renderOS();
+          });
+        });
+
+        document.querySelectorAll("#agent-pills .pill-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.agent = btn.dataset.agent;
+            saveState();
+            renderAgent();
+          });
+        });
+
+        document
+          .getElementById("opt-global")
+          .addEventListener("change", (e) => {
+            state.isGlobal = e.target.checked;
+            saveState();
+            renderAgent();
+          });
+
+        document
+          .getElementById("opt-dryrun")
+          .addEventListener("change", (e) => {
+            state.dryRun = e.target.checked;
+            saveState();
+            renderAgent();
+          });
+
+        document
+          .getElementById("copy-install-btn")
+          .addEventListener("click", () => {
+            copyText(OS_DATA[state.os].cmd, "toast-install");
+          });
+
+        document
+          .getElementById("copy-agent-btn")
+          .addEventListener("click", () => {
+            copyText(buildAgentCommand(), "toast-agent");
+          });
+
+        document.body.addEventListener("click", (e) => {
+          const btn = e.target.closest("[data-copy]");
+          if (!btn) return;
+          copyText(btn.dataset.copy, btn.dataset.toast);
+        });
+
+        document
+          .getElementById("check-list")
+          .addEventListener("change", (e) => {
+            const idx = e.target.dataset.checkIdx;
+            if (idx === undefined) return;
+            state.checks[Number(idx)] = e.target.checked;
+            saveState();
+            renderChecklist();
+          });
+
+        document.getElementById("calc-cmds").addEventListener("input", (e) => {
+          state.cmdsPerDay = Number(e.target.value);
+          saveState();
+          renderCalc();
+        });
+
+        document
+          .getElementById("btn-copy-all")
+          .addEventListener("click", () => {
+            const text = [
+              OS_DATA[state.os].cmd,
+              buildAgentCommand(),
+              "rtk gain"
+            ].join("\n");
+            copyText(text, "copy-toast");
+          });
+
+        document
+          .getElementById("btn-download-md")
+          .addEventListener("click", () => {
+            const md = buildMarkdownGuide();
+            const blob = new Blob([md], {
+              type: "text/markdown;charset=utf-8"
+            });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "RTK-setup.md";
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+          });
+
+        document.getElementById("btn-print").addEventListener("click", () => {
+          window.print();
+        });
+
+        // Initial render
+        renderOS();
+        renderAgent();
+        renderSafetyCommands();
+        renderChecklist();
+        renderCalc();
+        renderStep();
+        renderMode();
+      })();
+    </script>
+  </body>
+</html>
